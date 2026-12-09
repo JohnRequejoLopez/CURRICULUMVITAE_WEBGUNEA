@@ -1,11 +1,15 @@
 ---
+import Icon from './Icon.astro';
 import { content, email, links, ticker, type Lang } from '../data/content';
 const { lang } = Astro.props as { lang: Lang };
 const t = content[lang];
 const loop = [...ticker, ...ticker];
+const shellCfg = JSON.stringify({ groups: t.skillGroups.map((g) => ({ title: g.title, items: g.items })), s: t.shell, email, who: t.hero.tagline, links });
 const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next to the Experience title
 ---
-<div class="bg-grid absolute inset-x-0 top-0 h-[90vh] -z-10"></div>
+<div class="bg-grid absolute inset-x-0 top-0 h-[90vh] -z-10" aria-hidden="true">
+  <canvas id="net" class="absolute inset-0 w-full h-full"></canvas>
+</div>
 
 <!-- NAV -->
 <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-bg/70 border-b border-line/60">
@@ -13,7 +17,6 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
     <a href="#top" class="font-mono font-medium text-accent">JR<span class="text-muted">/&gt;</span></a>
     <div class="hidden md:flex items-center gap-6 text-muted">
       <a class="hover:text-ink transition" href="#experience">{t.nav.experience}</a>
-      <a class="hover:text-ink transition" href="#education">{t.nav.education}</a>
       <a class="hover:text-ink transition" href="#skills">{t.nav.skills}</a>
       <a class="hover:text-ink transition" href="#hi">{t.nav.hi}</a>
     </div>
@@ -29,7 +32,7 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
   <section class="max-w-5xl mx-auto px-5 pt-32 pb-16 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center min-h-[92vh]">
     <div class="reveal">
       <img src="/img/profile.jpg" alt="John Requejo" class="w-20 h-20 rounded-full object-cover ring-2 ring-accent/60 mb-6" />
-      <p class="font-mono text-accent text-sm mb-3">{t.hero.hello} 👋</p>
+      <p class="font-mono text-accent text-sm mb-3">{t.hero.hello}</p>
       <h1 class="grid text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">
         {/* every phrase is stacked invisibly in the same grid cell: the cell is as tall as the longest one, so typing never shifts the page */}
         {t.hero.words.map((w) => <span class="invisible" style="grid-area:1/1" aria-hidden="true">{t.hero.prefix} {w}<span class="caret"></span></span>)}
@@ -58,7 +61,7 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
           <span class="w-3 h-3 rounded-full bg-red-400/80"></span><span class="w-3 h-3 rounded-full bg-yellow-400/80"></span><span class="w-3 h-3 rounded-full bg-green-400/80"></span>
           <span class="ml-3 font-mono text-xs text-muted">{t.terminal.title}</span>
         </div>
-        <div class="p-4 font-mono text-[13px] leading-6 min-h-[270px]">
+        <div class="p-4 font-mono text-[13px] leading-6 ">
           {t.terminal.lines.map((l) => (
             <div class:list={['tline', l.t === 'cmd' && 'text-ink', l.t === 'out' && 'text-muted', l.t === 'warn' && 'text-yellow-400', l.t === 'ok' && 'text-accent font-medium']}>
               {l.t === 'cmd' && <span class="text-accent">$ </span>}{l.v}
@@ -83,7 +86,7 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
       {t.about.map((a, i) => (
         <div class:list={['reveal glow rounded-2xl border bg-surface p-6 hover:-translate-y-1 transition', i === 0 ? 'md:col-span-6 border-accent/50 shadow-lg shadow-accent/10 md:p-8' : 'md:col-span-2 border-line hover:border-accent/60']}
              style={`transition-delay:${(i % 3) * 90}ms`}>
-          <div class:list={['mb-4', i === 0 ? 'text-4xl' : 'text-3xl']} aria-hidden="true">{a.icon}</div>
+          <Icon name={a.icon} class:list={['mb-4', i === 0 ? 'w-14 h-14' : 'w-11 h-11']} />
           <h3 class:list={['font-semibold', i === 0 ? 'text-xl md:text-2xl' : 'text-lg']}>{a.title}</h3>
           <p class:list={['text-muted mt-2', i === 0 ? 'max-w-3xl' : 'text-sm']}>{a.text}</p>
           {'items' in a && (
@@ -124,24 +127,10 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
     </div>
   </section>
 
-  <!-- EDUCATION -->
-  <section id="education" class="max-w-5xl mx-auto px-5 py-16">
-    <h2 class="reveal text-sm font-mono text-accent mb-8">03 / {t.sections.education}</h2>
-    <div class="grid md:grid-cols-2 gap-4">
-      {t.education.map((e) => (
-        <div class="reveal glow rounded-xl border border-line bg-surface p-5">
-          <div class="font-mono text-xs text-accent">{e.date}</div>
-          <h3 class="font-semibold mt-1">{e.role}</h3>
-          <div class="text-sm text-muted">{e.org}</div>
-        </div>
-      ))}
-    </div>
-  </section>
-
   <!-- SKILLS -->
   <section id="skills" class="max-w-5xl mx-auto px-5 py-16">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
-      <h2 class="reveal text-sm font-mono text-accent">04 / {t.sections.skills}</h2>
+      <h2 class="reveal text-sm font-mono text-accent">03 / {t.sections.skills}</h2>
       <div class="reveal flex gap-5 text-xs font-mono text-muted">
         <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-accent"></span>{t.sections.skillsNow}</span>
         <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full border border-muted"></span>{t.sections.skillsBefore}</span>
@@ -154,7 +143,7 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
             i === 0 ? 'border-accent/50 shadow-lg shadow-accent/10' : 'border-line hover:border-accent/50']}
           style={`transition-delay:${(i % 3) * 80}ms`}>
           <div class="flex items-start gap-3">
-            <span class="text-2xl leading-none" aria-hidden="true">{g.icon}</span>
+            <Icon name={g.icon} class="w-10 h-10" />
             <div>
               <h3 class:list={['font-semibold', i === 0 ? 'text-xl' : 'text-base']}>{g.title}</h3>
               <p class="text-sm text-muted mt-1">{g.text}</p>
@@ -170,6 +159,22 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
           </ul>
         </div>
       ))}
+    </div>
+
+    <div id="shell" class="reveal mt-10 rounded-xl border border-line bg-surface overflow-hidden focus-within:border-accent/60 transition" data-cfg={shellCfg}>
+      <div class="flex items-center gap-2 px-4 h-10 border-b border-line">
+        <span class="w-3 h-3 rounded-full bg-red-400/80"></span><span class="w-3 h-3 rounded-full bg-yellow-400/80"></span><span class="w-3 h-3 rounded-full bg-green-400/80"></span>
+        <span class="ml-3 font-mono text-xs text-muted">{t.shell.title}</span>
+      </div>
+      <div id="shell-out" role="log" aria-label={t.shell.label} tabindex="0" class="sh-out p-4 font-mono text-[13px] leading-6 h-[320px] overflow-y-auto"></div>
+      <div class="flex flex-wrap items-center gap-2 px-4 pb-3 font-mono text-xs text-muted">
+        <span>{t.shell.try}</span>
+        {t.shell.chips.map((c) => <button type="button" class="sh-run" data-cmd={c}>{c}</button>)}
+      </div>
+      <form id="shell-form" class="flex items-center gap-2 border-t border-line px-4 py-2.5 font-mono text-[13px]">
+        <label for="shell-in" class="text-accent whitespace-nowrap">john@donostia:~$</label>
+        <input id="shell-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder={t.shell.placeholder} class="flex-1 min-w-0 bg-transparent outline-none text-base sm:text-[13px] placeholder:text-muted/60" />
+      </form>
     </div>
 
     <h3 class="reveal mt-12 mb-3 text-muted text-sm">{t.sections.languages}</h3>
@@ -323,6 +328,126 @@ const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next t
       new IntersectionObserver((es) => { inView = es[0].isIntersecting; schedule(); }, { rootMargin: '100px 0px' }).observe(xp);
       addEventListener('scroll', schedule, { passive: true });
       addEventListener('resize', schedule);
+    }
+  }
+
+  // ---- interactive skills shell (all output built with textContent, never innerHTML) ----
+  const sh = document.getElementById('shell');
+  if (sh) {
+    type Cfg = { groups: { title: string; items: [string, number][] }[]; s: Record<string, any>; email: string; who: string; links: Record<string, string> };
+    const cfg: Cfg = JSON.parse(sh.dataset.cfg || '{}');
+    const out = document.getElementById('shell-out')!;
+    const input = document.getElementById('shell-in') as HTMLInputElement;
+    const S = cfg.s;
+    const hist: string[] = []; let hi = 0;
+    const line = (txt: string, cls = '') => { const d = document.createElement('div'); d.className = 'sh-line ' + cls; d.textContent = txt; out.appendChild(d); };
+    const chips = (items: [string, number][]) => {
+      const d = document.createElement('div'); d.className = 'sh-chips';
+      items.forEach(([n, now]) => { const c = document.createElement('span'); c.className = 'sh-chip' + (now ? ' now' : ''); c.textContent = (now ? '● ' : '') + n; d.appendChild(c); });
+      out.appendChild(d);
+    };
+    const showGroups = (gs: Cfg['groups'], onlyNow: boolean) => gs.forEach((g) => {
+      const items = onlyNow ? g.items.filter((i) => i[1]) : g.items;
+      if (!items.length) return; line('▸ ' + g.title, 'sh-h'); chips(items);
+    });
+    const find = (a: string) => /^\d+$/.test(a) ? cfg.groups[Number(a) - 1] : cfg.groups.find((g) => g.title.toLowerCase().split(/[^a-z0-9áéíóúñ]+/).some((w) => w.startsWith(a.toLowerCase())));
+    const cmds: Record<string, (a: string[]) => void> = {
+      help: () => S.help.forEach((h: string) => line(h, 'sh-muted')),
+      ls: () => { line(S.areas, 'sh-muted'); cfg.groups.forEach((g, i) => line(`${i + 1}  ${g.title}`)); },
+      now: () => cmds.skills(['--now']),
+      skills: (a) => {
+        const arg = a[0];
+        if (!arg || arg === '--all') return showGroups(cfg.groups, false);
+        if (arg === '--now') { line('● ' + S.nowTag, 'sh-muted'); return showGroups(cfg.groups, true); }
+        const g = find(a.join(' ')); g ? showGroups([g], false) : line(S.noArea + a.join(' '), 'sh-err');
+      },
+      grep: (a) => {
+        if (!a.length) return line(S.usage, 'sh-err');
+        const q = a.join(' ').toLowerCase(); let n = 0;
+        cfg.groups.forEach((g) => g.items.forEach(([name, now]) => { if (name.toLowerCase().includes(q)) { n++; line(`${now ? '● ' : '○ '}${name}  ·  ${g.title}  ·  ${now ? S.nowTag : S.beforeTag}`, now ? '' : 'sh-muted'); } }));
+        if (!n) line(S.noMatch + a.join(' '), 'sh-err');
+      },
+      whoami: () => line(cfg.who),
+      contact: () => { line(cfg.email); line(cfg.links.linkedin, 'sh-muted'); },
+      clear: () => { out.textContent = ''; },
+    };
+    const run = (raw: string) => {
+      const txt = raw.trim(); if (!txt) return;
+      line(txt, 'sh-cmd'); hist.push(txt); hi = hist.length;
+      const [c, ...a] = txt.split(/\s+/);
+      const fn = Object.prototype.hasOwnProperty.call(cmds, c.toLowerCase()) ? cmds[c.toLowerCase()] : null;
+      fn ? fn(a) : line(S.notFound + c, 'sh-err');
+      out.scrollTop = out.scrollHeight;
+    };
+    document.getElementById('shell-form')!.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = ''; });
+    sh.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = hist[hi] ?? ''; }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] ?? ''; }
+      else if (e.key === 'Tab') {
+        const v = input.value.trim().toLowerCase(); if (!v || v.includes(' ')) return;
+        const m = Object.keys(cmds).filter((k) => k.startsWith(v)); if (m.length === 1) { e.preventDefault(); input.value = m[0]; }
+      }
+    });
+    line(S.hint, 'sh-muted');
+    const sio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { setTimeout(() => run('skills --now'), reduce ? 0 : 500); sio.disconnect(); } }, { threshold: 0.4 });
+    sio.observe(sh);
+  }
+
+  // ---- hero background: drifting network that leans towards the cursor ----
+  const net = document.getElementById('net') as HTMLCanvasElement | null;
+  if (net) {
+    const ctx = net.getContext('2d')!;
+    type P = { x: number; y: number; vx: number; vy: number };
+    const pts: P[] = [];
+    const mouse = { x: -9999, y: -9999 };
+    let w = 0, h = 0, col = '52,232,153', raf = 0, visible = false, last = 0;
+    const LINK = 130, REACH = 170;
+    const readColor = () => { col = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().split(/\s+/).join(',') || col; };
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = net.clientWidth; h = net.clientHeight;
+      net.width = w * dpr; net.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, Math.max(26, (w * h) / 17000)));   // fewer nodes on small screens
+      while (pts.length < n) pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5 });
+      pts.length = n;
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < LINK * LINK) { ctx.strokeStyle = `rgba(${col},${(1 - Math.sqrt(d2) / LINK) * 0.2})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+        const mx = a.x - mouse.x, my = a.y - mouse.y, m2 = mx * mx + my * my;
+        if (m2 < REACH * REACH) { ctx.strokeStyle = `rgba(${col},${(1 - Math.sqrt(m2) / REACH) * 0.55})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+        ctx.fillStyle = `rgba(${col},0.55)`; ctx.beginPath(); ctx.arc(a.x, a.y, 1.6, 0, 6.283); ctx.fill();
+      }
+    };
+    const step = (t: number) => {
+      raf = 0;
+      const dt = Math.min(3, (t - last) / 16.67 || 1); last = t;
+      for (const p of pts) {
+        const dx = mouse.x - p.x, dy = mouse.y - p.y;
+        if (dx * dx + dy * dy < REACH * REACH) { p.vx += dx * 0.00003 * dt; p.vy += dy * 0.00003 * dt; }   // gentle pull
+        const s = Math.hypot(p.vx, p.vy); if (s > 0.8) { p.vx *= 0.8 / s; p.vy *= 0.8 / s; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+      }
+      draw();
+      if (visible && !document.hidden) raf = requestAnimationFrame(step);
+    };
+    const start = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    readColor(); size();
+    new MutationObserver(() => { readColor(); if (reduce) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new ResizeObserver(() => { size(); if (reduce) draw(); }).observe(net);
+    if (reduce) { draw(); }                                       // reduced motion: one still frame
+    else {
+      addEventListener('pointermove', (e) => { const r = net.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; }, { passive: true });
+      document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; start(); }).observe(net);   // paused when off-screen
+      document.addEventListener('visibilitychange', start);                                          // …and in background tabs
     }
   }
 
