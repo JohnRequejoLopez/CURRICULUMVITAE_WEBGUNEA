@@ -34,7 +34,7 @@ body { @apply bg-bg text-ink font-sans antialiased; transition: background .3s, 
 
 /* caret */
 @keyframes blink { 50% { opacity: 0; } }
-.caret { display: inline-block; width: .55ch; height: 1em; background: rgb(var(--accent)); vertical-align: -.12em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.caret { display: inline-block; width: 3px; height: .85em; border-radius: 2px; background: rgb(var(--accent)); vertical-align: -.06em; margin-left: 5px; animation: blink 1s steps(1) infinite; }
 
 /* terminal lines */
 .tline { opacity: 0; transform: translateY(4px); transition: all .3s; }
@@ -80,6 +80,17 @@ body { @apply bg-bg text-ink font-sans antialiased; transition: background .3s, 
   border: 1px solid rgb(var(--accent) / .4); border-radius: 9999px; padding: .35rem .75rem; background: rgb(var(--accent) / .08); min-width: 7.5rem; text-align: center; }
 
 :is(a, button, summary):focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: .375rem; }
+
+/* skills shell */
+.sh-out { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+.sh-line { white-space: pre-wrap; word-break: break-word; }
+.sh-cmd { color: rgb(var(--ink)); } .sh-cmd::before { content: '$ '; color: rgb(var(--accent)); }
+.sh-muted { color: rgb(var(--muted)); } .sh-err { color: #f59e0b; } .sh-h { color: rgb(var(--ink)); font-weight: 600; margin-top: .35rem; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .15rem 0 .35rem; }
+.sh-chip { padding: 0 .55rem; border-radius: 9999px; border: 1px solid rgb(var(--line)); color: rgb(var(--ink) / .75); font-size: .75rem; line-height: 1.5rem; }
+.sh-chip.now { border-color: rgb(var(--accent) / .45); background: rgb(var(--accent) / .1); color: rgb(var(--accent)); }
+.sh-run { padding: .15rem .65rem; border-radius: 9999px; border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); font-size: .75rem; transition: .2s; }
+.sh-run:hover { color: rgb(var(--accent)); border-color: rgb(var(--accent) / .6); }
 
 /* cards glow follows cursor */
 .glow { position: relative; overflow: hidden; }
