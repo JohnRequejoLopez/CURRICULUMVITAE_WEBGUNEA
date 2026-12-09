@@ -1,0 +1,351 @@
+---
+import { content, email, links, ticker, type Lang } from '../data/content';
+const { lang } = Astro.props as { lang: Lang };
+const t = content[lang];
+const loop = [...ticker, ...ticker];
+const SHOW_TIME_TICKER = true; // sticky "months counting backwards" pill next to the Experience title
+---
+<div class="bg-grid absolute inset-x-0 top-0 h-[90vh] -z-10"></div>
+
+<!-- NAV -->
+<header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-bg/70 border-b border-line/60">
+  <nav class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between text-sm">
+    <a href="#top" class="font-mono font-medium text-accent">JR<span class="text-muted">/&gt;</span></a>
+    <div class="hidden md:flex items-center gap-6 text-muted">
+      <a class="hover:text-ink transition" href="#experience">{t.nav.experience}</a>
+      <a class="hover:text-ink transition" href="#education">{t.nav.education}</a>
+      <a class="hover:text-ink transition" href="#skills">{t.nav.skills}</a>
+      <a class="hover:text-ink transition" href="#hi">{t.nav.hi}</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href={t.otherLang.href} class="px-2.5 py-1 rounded-md border border-line text-muted hover:text-ink hover:border-accent transition font-mono text-xs">{t.otherLang.label}</a>
+      <button id="theme" aria-label="Toggle theme" class="w-8 h-8 rounded-md border border-line text-muted hover:text-ink hover:border-accent transition">◐</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="max-w-5xl mx-auto px-5 pt-32 pb-16 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center min-h-[92vh]">
+    <div class="reveal">
+      <img src="/img/profile.jpg" alt="John Requejo" class="w-20 h-20 rounded-full object-cover ring-2 ring-accent/60 mb-6" />
+      <p class="font-mono text-accent text-sm mb-3">{t.hero.hello} 👋</p>
+      <h1 class="grid text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">
+        {/* every phrase is stacked invisibly in the same grid cell: the cell is as tall as the longest one, so typing never shifts the page */}
+        {t.hero.words.map((w) => <span class="invisible" style="grid-area:1/1" aria-hidden="true">{t.hero.prefix} {w}<span class="caret"></span></span>)}
+        <span style="grid-area:1/1">{t.hero.prefix} <span id="typed" data-words={JSON.stringify(t.hero.words)} class="text-accent"></span><span class="caret"></span></span>
+      </h1>
+      <p class="mt-5 text-lg text-ink/90">{t.hero.tagline}</p>
+      <p class="mt-3 text-muted max-w-xl">{t.hero.bio}</p>
+      <div class="mt-8 grid grid-cols-3 gap-4 max-w-md">
+        {t.hero.stats.map((s) => (
+          <div>
+            <div class="text-3xl font-extrabold"><span data-count={s.value}>0</span>{s.suffix}</div>
+            <div class="text-xs text-muted mt-1">{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div class="mt-8 flex gap-3 flex-wrap">
+        <a href="#hi" class="px-5 py-2.5 rounded-lg bg-accent text-bg font-semibold hover:opacity-90 transition">{t.nav.hi}</a>
+        <a href={links.linkedin} target="_blank" rel="noopener" class="px-5 py-2.5 rounded-lg border border-line hover:border-accent transition">LinkedIn</a>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="reveal" style="transition-delay:.15s">
+      <div id="terminal" class="rounded-xl border border-line bg-surface shadow-2xl shadow-accent/5 overflow-hidden">
+        <div class="flex items-center gap-2 px-4 h-10 border-b border-line">
+          <span class="w-3 h-3 rounded-full bg-red-400/80"></span><span class="w-3 h-3 rounded-full bg-yellow-400/80"></span><span class="w-3 h-3 rounded-full bg-green-400/80"></span>
+          <span class="ml-3 font-mono text-xs text-muted">{t.terminal.title}</span>
+        </div>
+        <div class="p-4 font-mono text-[13px] leading-6 min-h-[270px]">
+          {t.terminal.lines.map((l) => (
+            <div class:list={['tline', l.t === 'cmd' && 'text-ink', l.t === 'out' && 'text-muted', l.t === 'warn' && 'text-yellow-400', l.t === 'ok' && 'text-accent font-medium']}>
+              {l.t === 'cmd' && <span class="text-accent">$ </span>}{l.v}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker border-y border-line overflow-hidden py-3 bg-surface/60" aria-hidden="true">
+    <div class="marquee flex w-max gap-10 font-mono text-sm text-muted whitespace-nowrap">
+      {loop.map((w) => <span class="flex items-center gap-10">{w}<span class="text-accent">◆</span></span>)}
+    </div>
+  </div>
+
+  <!-- ABOUT CARDS -->
+  <section class="max-w-5xl mx-auto px-5 py-24">
+    <h2 class="reveal text-sm font-mono text-accent mb-8">01 / {t.sections.about}</h2>
+    <div class="grid md:grid-cols-6 gap-4">
+      {t.about.map((a, i) => (
+        <div class:list={['reveal glow rounded-2xl border bg-surface p-6 hover:-translate-y-1 transition', i === 0 ? 'md:col-span-6 border-accent/50 shadow-lg shadow-accent/10 md:p-8' : 'md:col-span-2 border-line hover:border-accent/60']}
+             style={`transition-delay:${(i % 3) * 90}ms`}>
+          <div class:list={['mb-4', i === 0 ? 'text-4xl' : 'text-3xl']} aria-hidden="true">{a.icon}</div>
+          <h3 class:list={['font-semibold', i === 0 ? 'text-xl md:text-2xl' : 'text-lg']}>{a.title}</h3>
+          <p class:list={['text-muted mt-2', i === 0 ? 'max-w-3xl' : 'text-sm']}>{a.text}</p>
+          {'items' in a && (
+            <ul class="mt-5 flex flex-wrap gap-2">
+              {a.items.map((x) => <li class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/40 bg-accent/10 text-accent font-mono text-xs"><span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>{x}</li>)}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="max-w-5xl mx-auto px-5 py-16">
+    <div class="sticky top-14 z-20 -mx-5 px-5 py-3 mb-6 flex items-center justify-between bg-bg/80 backdrop-blur-md">
+      <h2 class="text-sm font-mono text-accent">02 / {t.sections.experience}</h2>
+      {SHOW_TIME_TICKER && <span id="xp-ticker" class="xp-ticker" aria-hidden="true"></span>}
+    </div>
+    <div class="xp-wrap" data-xp>
+      <div class="xp-line" aria-hidden="true"><div class="xp-fill"></div></div>
+      <ol class="xp-list" aria-label={t.sections.experience}>
+        {t.experience.map((e, i) => (
+          <li class="xp-item" data-state={i === 0 ? 'active' : 'inactive'} data-reached={i === 0 ? 'true' : 'false'}
+              data-from={e.from} data-to={e.to ?? ''} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="xp-dot" aria-hidden="true"></span>
+            <div class="xp-card">
+              <div class="xp-head">
+                <div>
+                  <h3 class="xp-role">{e.role}</h3>
+                  <div class="xp-org">{e.org}</div>
+                </div>
+                <span class="xp-date">{e.to === null && <span class="xp-pulse" aria-hidden="true"></span>}{e.date}</span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" class="max-w-5xl mx-auto px-5 py-16">
+    <h2 class="reveal text-sm font-mono text-accent mb-8">03 / {t.sections.education}</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      {t.education.map((e) => (
+        <div class="reveal glow rounded-xl border border-line bg-surface p-5">
+          <div class="font-mono text-xs text-accent">{e.date}</div>
+          <h3 class="font-semibold mt-1">{e.role}</h3>
+          <div class="text-sm text-muted">{e.org}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="max-w-5xl mx-auto px-5 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
+      <h2 class="reveal text-sm font-mono text-accent">04 / {t.sections.skills}</h2>
+      <div class="reveal flex gap-5 text-xs font-mono text-muted">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-accent"></span>{t.sections.skillsNow}</span>
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full border border-muted"></span>{t.sections.skillsBefore}</span>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-6 gap-4">
+      {t.skillGroups.map((g, i) => (
+        <div class:list={['reveal glow rounded-2xl border bg-surface p-6 transition hover:-translate-y-1',
+            ['md:col-span-4','md:col-span-2','md:col-span-2','md:col-span-2','md:col-span-2','md:col-span-3','md:col-span-3'][i],
+            i === 0 ? 'border-accent/50 shadow-lg shadow-accent/10' : 'border-line hover:border-accent/50']}
+          style={`transition-delay:${(i % 3) * 80}ms`}>
+          <div class="flex items-start gap-3">
+            <span class="text-2xl leading-none" aria-hidden="true">{g.icon}</span>
+            <div>
+              <h3 class:list={['font-semibold', i === 0 ? 'text-xl' : 'text-base']}>{g.title}</h3>
+              <p class="text-sm text-muted mt-1">{g.text}</p>
+            </div>
+          </div>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {g.items.map(([name, now]) => (
+              <li class:list={['inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-mono text-xs transition hover:-translate-y-0.5',
+                  now ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line text-ink/70']}>
+                {now ? <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span> : null}{name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <h3 class="reveal mt-12 mb-3 text-muted text-sm">{t.sections.languages}</h3>
+    <div class="reveal grid sm:grid-cols-3 gap-3">
+      {t.langs.map((l) => (
+        <div class="rounded-xl border border-line bg-surface px-4 py-3 flex justify-between"><span>{l.name}</span><span class="text-muted text-sm">{l.level}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="hi" class="max-w-5xl mx-auto px-5 py-24 text-center">
+    <h2 class="reveal text-4xl sm:text-5xl font-extrabold tracking-tight">{t.sections.contact}</h2>
+    <p class="reveal text-muted mt-4 max-w-xl mx-auto">{t.sections.contactText}</p>
+    <button id="copy" data-copied={t.sections.copied} data-email={email} class="reveal mt-8 font-mono px-6 py-3 rounded-lg border border-accent text-accent hover:bg-accent hover:text-bg transition">
+      <span id="copy-label">{email}</span>
+    </button>
+    <div class="reveal mt-6 flex justify-center gap-6 text-muted text-sm">
+      <a class="hover:text-accent transition" href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a class="hover:text-accent transition" href={links.twitter} target="_blank" rel="noopener">Twitter</a>
+      <a class="hover:text-accent transition" href={links.instagram} target="_blank" rel="noopener">Instagram</a>
+      <a class="hover:text-accent transition" href={`mailto:${email}`}>Email</a>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-line py-8 text-center text-sm text-muted">
+  <a href="#top" class="hover:text-accent transition">{t.sections.back}</a>
+  <div class="mt-2">{t.sections.footer} · © {new Date().getFullYear()} · johnrequejo.com</div>
+</footer>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // scroll reveal
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // typing effect
+  const typed = document.getElementById('typed');
+  if (typed) {
+    const words: string[] = JSON.parse(typed.dataset.words || '[]');
+    if (reduce) typed.textContent = words[0];
+    else {
+      let w = 0, c = 0, del = false;
+      const tick = () => {
+        const word = words[w];
+        typed.textContent = word.slice(0, c);
+        if (!del && c === word.length) { del = true; return setTimeout(tick, 1600); }
+        if (del && c === 0) { del = false; w = (w + 1) % words.length; return setTimeout(tick, 300); }
+        c += del ? -1 : 1;
+        setTimeout(tick, del ? 35 : 70);
+      };
+      tick();
+    }
+  }
+
+  // count-up
+  const cio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target as HTMLElement; const end = Number(el.dataset.count); let n = 0;
+    const step = () => { n += Math.max(1, end / 30); if (n >= end) n = end; el.textContent = String(Math.round(n)); if (n < end) requestAnimationFrame(step); };
+    reduce ? (el.textContent = String(end)) : step();
+    cio.unobserve(el);
+  }));
+  document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+
+  // terminal lines play on view
+  const term = document.getElementById('terminal');
+  if (term) {
+    const tio = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      term.querySelectorAll('.tline').forEach((l, i) => setTimeout(() => l.classList.add('show'), reduce ? 0 : 500 + i * 650));
+      tio.disconnect();
+    }, { threshold: 0.3 });
+    tio.observe(term);
+  }
+
+  // ---- experience: highlight travels back in time as you scroll ----
+  // Why not IntersectionObserver alone: the month ticker and the progress line need the continuous
+  // scroll position, so one rAF-throttled handler (8 rects per frame, reads before writes) does it all.
+  // An IntersectionObserver gates it so nothing runs while the section is off-screen.
+  const xp = document.querySelector<HTMLElement>('[data-xp]');
+  if (xp) {
+    const items = Array.from(xp.querySelectorAll<HTMLElement>('.xp-item'));
+    const line = xp.querySelector<HTMLElement>('.xp-line')!;
+    const fill = xp.querySelector<HTMLElement>('.xp-fill')!;
+    const ticker = document.getElementById('xp-ticker');
+    const lang = document.documentElement.lang || 'en';
+    let centers: number[] = [];
+
+    const layout = () => {            // dot centres relative to .xp-wrap -> line spans first..last dot
+      centers = items.map((li) => { const d = li.querySelector<HTMLElement>('.xp-dot')!; return li.offsetTop + d.offsetTop + d.offsetHeight / 2; });
+      line.style.top = centers[0] + 'px';
+      line.style.height = Math.max(0, centers[centers.length - 1] - centers[0]) + 'px';
+    };
+    const progress = (a: number) => {
+      const span = centers[centers.length - 1] - centers[0];
+      fill.style.transform = `scaleY(${span > 0 ? (centers[a] - centers[0]) / span : 1})`;
+    };
+    layout();
+    new ResizeObserver(() => { layout(); progress(Math.max(0, active)); }).observe(xp);
+
+    let active = -1;
+    const setActive = (a: number) => {
+      active = a;
+      items.forEach((li, i) => {
+        li.dataset.state = i === a ? 'active' : 'inactive';
+        li.dataset.reached = i <= a ? 'true' : 'false';
+        if (i === a) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
+      });
+      progress(a);
+    };
+
+    if (reduce) {                      // reduced motion: everything active, no scroll effects
+      items.forEach((li) => { li.dataset.state = 'active'; li.dataset.reached = 'true'; li.removeAttribute('aria-current'); });
+      progress(items.length - 1);
+      ticker?.remove();
+    } else {
+      // months as a monotonic descending sequence (INCIBE overlaps Mews/Driscoll's, so clamp each range under the previous one)
+      const idx = (v: string) => { const [y, m] = v.split('-').map(Number); return y * 12 + m - 1; };
+      const now = new Date(); const nowIdx = now.getFullYear() * 12 + now.getMonth();
+      const eff: { e: number; s: number }[] = [];
+      items.forEach((li, i) => {
+        const e = Math.min(li.dataset.to ? idx(li.dataset.to) : nowIdx, i ? eff[i - 1].s : Infinity);
+        eff.push({ e, s: Math.min(idx(li.dataset.from!), e) });
+      });
+      const fmt = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' });
+      const monthLabel = (m: number) => fmt.format(new Date(Math.floor(m / 12), m % 12, 1));
+      const rangeOf = (i: number) => items[i].querySelector('.xp-date')?.textContent?.trim() ?? '';
+      const setTicker = (txt: string) => { if (ticker && ticker.textContent !== txt) ticker.textContent = txt; };
+
+      let inView = false, raf = 0, settle = 0;
+      const frame = () => {
+        raf = 0;
+        const mobile = innerWidth < 640;
+        const fy = innerHeight * (mobile ? 0.45 : 0.38);            // focus line
+        const rects = items.map((li) => li.getBoundingClientRect()); // reads…
+        let a = 0; rects.forEach((r, i) => { if (r.top <= fy) a = i; });
+        if (a !== active) setActive(a);                              // …then writes
+        const r = rects[a], t = Math.min(1, Math.max(0, (fy - r.top) / r.height));
+        setTicker(monthLabel(Math.round(eff[a].e + (eff[a].s - eff[a].e) * t)));
+        clearTimeout(settle);
+        settle = window.setTimeout(() => setTicker(rangeOf(active)), 220);   // snap to the entry's own range
+      };
+      const schedule = () => { if (inView && !raf) raf = requestAnimationFrame(frame); };
+
+      setActive(0); setTicker(rangeOf(0));
+      new IntersectionObserver((es) => { inView = es[0].isIntersecting; schedule(); }, { rootMargin: '100px 0px' }).observe(xp);
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+    }
+  }
+
+  // cursor glow on cards
+  document.querySelectorAll<HTMLElement>('.glow').forEach((c) =>
+    c.addEventListener('pointermove', (e) => {
+      const b = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - b.left}px`);
+      c.style.setProperty('--my', `${e.clientY - b.top}px`);
+    }));
+
+  // click to copy email
+  const btn = document.getElementById('copy') as HTMLElement | null;
+  const label = document.getElementById('copy-label');
+  btn?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(btn.dataset.email!); } catch {}
+    if (label) { const old = label.textContent; label.textContent = btn.dataset.copied!; setTimeout(() => (label.textContent = old), 1600); }
+  });
+
+  // theme toggle
+  document.getElementById('theme')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+</script>
